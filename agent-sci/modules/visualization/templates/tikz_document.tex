@@ -1,0 +1,82 @@
+% tikz_document.tex — TikZ 示意图文档模板
+%
+% 适用场景：论文中的流程图、模型示意图、马尔可夫链、注意力机制图等。
+% 使用方式：Claude 读取本模板，生成 \begin{tikzpicture} 内部代码后
+%           写入 workspace/outputs/figures/xxx.tex，再编译为 PDF。
+%
+% 编译命令（需 MiKTeX / TeX Live）：
+%   pdflatex xxx.tex           % 生成 PDF
+%   magick xxx.pdf xxx.png     % 可选：PDF → PNG（需 ImageMagick）
+%
+% 若无本地 LaTeX：将 .tex 内容粘贴到 https://www.overleaf.com 在线编译。
+%
+% standalone 类会自动裁剪到内容边界，border 控制留白（单位 pt）。
+% ─────────────────────────────────────────────────────────────────────
+
+\documentclass[tikz, border=10pt]{standalone}
+
+% ── 常用宏包 ─────────────────────────────────────────────────────────
+\usepackage{tikz}
+\usepackage{amsmath, amssymb}
+\usepackage{xcolor}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+% ── TikZ 库（按需启用）──────────────────────────────────────────────
+\usetikzlibrary{
+    arrows.meta,          % 现代箭头（替代旧版 arrows 库）
+    positioning,          % 相对定位：above of, right of 等
+    shapes.geometric,     % 菱形、椭圆等形状
+    shapes.multipart,     % 多段节点
+    fit,                  % 包围一组节点的边框
+    calc,                 % 坐标计算：$(A)!0.5!(B)$
+    decorations.pathreplacing,  % 大括号标注
+    matrix,               % 矩阵排列节点
+    backgrounds,          % 背景图层
+}
+
+% ── 自定义颜色（与框架配色保持一致）────────────────────────────────
+\definecolor{clBlue}{HTML}{2563EB}
+\definecolor{clGreen}{HTML}{059669}
+\definecolor{clOrange}{HTML}{D97706}
+\definecolor{clPurple}{HTML}{7C3AED}
+\definecolor{clRed}{HTML}{DC2626}
+\definecolor{clGray}{HTML}{64748B}
+\definecolor{clBg}{HTML}{F8FAFC}
+
+% ── 常用节点样式（可在 tikzpicture 中直接引用）──────────────────────
+% 使用示例：\node[block] (A) {文本};
+%           \node[decision, below=of A] (B) {判断?};
+\tikzset{
+    block/.style={
+        rectangle, rounded corners=4pt,
+        draw=clBlue, fill=clBlue!10,
+        minimum width=2.5cm, minimum height=0.8cm,
+        align=center, font=\small
+    },
+    decision/.style={
+        diamond, draw=clOrange, fill=clOrange!10,
+        minimum width=2cm, minimum height=0.8cm,
+        align=center, font=\small, aspect=2
+    },
+    arrow/.style={-{Stealth[scale=0.8]}, thick, clGray},
+    dasharrow/.style={-{Stealth[scale=0.8]}, thick, clGray, dashed},
+}
+
+% ═════════════════════════════════════════════════════════════════════
+% 在此处填入 Claude 生成的 TikZ 代码
+% ═════════════════════════════════════════════════════════════════════
+\begin{document}
+\begin{tikzpicture}[node distance=1.2cm and 2cm]
+
+% ── 示例：简单三步流程图（Claude 替换此部分）────────────────────────
+\node[block]                    (input)  {Input};
+\node[block, below=of input]    (proc)   {Process};
+\node[block, below=of proc]     (output) {Output};
+
+\draw[arrow] (input)  -- (proc);
+\draw[arrow] (proc)   -- (output);
+% ─────────────────────────────────────────────────────────────────────
+
+\end{tikzpicture}
+\end{document}

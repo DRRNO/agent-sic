@@ -1,0 +1,75 @@
+# ── 用户工作数据（不进仓库，保留目录结构）──────────────
+workspace/ideas/*
+workspace/experiments/*
+workspace/literature/*
+workspace/outputs/*
+!workspace/**/.gitkeep
+
+# ── Python ──────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+env/
+
+# ── 系统文件 ─────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+
+# ── IDE ──────────────────────────────────────────────────
+.vscode/settings.json
+.idea/
+
+# ── 大文件 ───────────────────────────────────────────────
+*.pt
+*.pth
+*.ckpt
+*.bin
+*.h5
+*.zip
+*.log
+*.pdf
+# 隐私与配置文件 (最重要！保护你的智谱 Token)
+.claude/
+settings.json
+.env
+
+# Python 产生的缓存与临时文件
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+env/
+venv/
+.pytest_cache/
+
+# 数据集与大文件 (GitHub 不适合存大型 MRI 影像数据)
+data/
+*.zip
+*.7z
+*.tar.gz
+*.nii.gz
+
+# 编译产生的日志与临时文件
+*.log
+.DS_Store
+# --- 在原有内容后添加 ---
+
+# 忽略 LaTeX 编译产生的中间文件（如果你安装了 MiKTeX）
+*.aux
+*.log
+*.out
+*.toc
+*.pdf
+*.gz
+
+# 忽略 Python 运行产生的本地数据
+results/
+output/
+temp/
+
+# 忽略特定的数据集格式
+*.nii
+*.nii.gz
+*.mat

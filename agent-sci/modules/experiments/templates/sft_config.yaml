@@ -1,0 +1,186 @@
+# ============================================================
+# SFT 微调实验配置模板
+# 使用说明：将此文件复制为 config.yaml，填写或取消注释对应字段
+# Claude 可根据此文件直接生成训练脚本
+# ============================================================
+
+experiment:
+  name: ""                        # 实验名称，与目录名一致
+  type: sft                       # 实验类型标识
+  description: ""                 # 一句话说明本次实验的目的
+  version: v1
+
+
+# ── 基础模型 ────────────────────────────────────────────────
+model:
+  base_model: ""                  # HuggingFace model ID 或本地路径
+  # 示例：
+  #   "meta-llama/Llama-3-8B"
+  #   "Qwen/Qwen2.5-7B-Instruct"
+  #   "mistralai/Mistral-7B-v0.1"
+  #   "/data/models/llama3-8b"
+
+  model_type: causal_lm           # causal_lm | seq2seq
+  torch_dtype: bfloat16           # float32 | float16 | bfloat16
+  trust_remote_code: false
+
+
+# ── 量化配置（可选，节省显存）───────────────────────────────
+quantization:
+  enabled: false                  # 是否启用量化加载
+  load_in_4bit: false             # QLoRA 必须为 true
+  load_in_8bit: false
+  bnb_4bit_compute_dtype: bfloat16
+  bnb_4bit_quant_type: nf4       # nf4 | fp4
+  bnb_4bit_use_double_quant: true
+
+
+# ── LoRA / PEFT 配置 ────────────────────────────────────────
+lora:
+  enabled: true                   # false = 全量微调
+  r: 16                           # LoRA rank，常用 8/16/32/64
+  lora_alpha: 32                  # 缩放系数，通常 = 2 * r
+  lora_dropout: 0.05
+  bias: none                      # none | all | lora_only
+  task_type: CAUSAL_LM
+
+  # 目标模块（不同模型不同，参考下方示例）
+  target_modules:
+    - q_proj
+    - k_proj
+    - v_proj
+    - o_proj
+    - gate_proj
+    - up_proj
+    - down_proj
+  # LLaMA/Mistral 通常以上全部
+  # Qwen 通常：q_proj, k_proj, v_proj, o_proj, w1, w2, w3
+  # GPT-2/GPT-NeoX：c_attn, c_proj
+
+  # 是否对 embedding 层应用 LoRA（增大显存，通常不需要）
+  modules_to_save: []
+  # 示例（需要调整词表时使用）：
+  # modules_to_save: ["embed_tokens", "lm_head"]
+
+
+# ── 数据集配置 ──────────────────────────────────────────────
+data:
+  train_file: ""                  # 训练集路径，支持 .json / .jsonl / .csv
+  val_file: ""                    # 验证集路径（为空则从 train 切分）
+  val_split_ratio: 0.05           # val_file 为空时，从训练集切分的比例
+
+  # 数据格式：指定字段名（与实际数据字段对应）
+  format: alpaca                  # alpaca | sharegpt | custom
+  # alpaca 格式字段：instruction, input（可选）, output
+  # sharegpt 格式字段：conversations（role: human/gpt）
+  # custom：需在训练脚本中自定义 data_collator
+
+  # alpaca 格式字段映射（format=alpaca 时生效）
+  field_instruction: "instruction"
+  field_input: "input"
+  field_output: "output"
+
+  # sharegpt 格式字段映射（format=sharegpt 时生效）
+  field_conversations: "conversations"
+  human_role: "human"
+  assistant_role: "gpt"
+
+  # 序列长度
+  max_length: 2048                # 单条样本最大 token 数（含 prompt + response）
+  max_prompt_length: 1024         # prompt 部分最大长度（超出则截断 prompt）
+  truncation_side: right          # 截断方向：right | left
+
+  # 是否在 loss 中屏蔽 prompt 部分（只对 response 计算 loss）
+  ignore_pad_token_for_loss: true
+  train_on_prompt: false          # true = prompt 也参与 loss（通常 false）
+
+  # 数据预处理
+  preprocessing_num_workers: 4
+  pad_to_max_length: false        # true 会浪费算力，通常 false
+
+
+# ── 训练超参 ────────────────────────────────────────────────
+training:
+  output_dir: ""                  # 填写 workspace/experiments/{exp_name}/results/
+
+  # 基础训练参数
+  num_train_epochs: 3
+  max_steps: -1                   # -1 = 按 epoch 计算；正整数则以步数为准
+
+  per_device_train_batch_size: 4
+  per_device_eval_batch_size: 4
+  gradient_accumulation_steps: 4  # 等效 batch = per_device * num_gpu * grad_accum
+
+  # 学习率
+  learning_rate: 2.0e-4           # LoRA 常用 1e-4 ~ 5e-4；全量常用 1e-5 ~ 5e-5
+  lr_scheduler_type: cosine       # linear | cosine | cosine_with_restarts | constant
+  warmup_ratio: 0.03              # warmup 步数占总步数的比例
+  # warmup_steps: 100             # 与 warmup_ratio 二选一
+
+  # 优化器
+  optim: adamw_torch              # adamw_torch | adamw_8bit | paged_adamw_8bit
+  weight_decay: 0.01
+  adam_beta1: 0.9
+  adam_beta2: 0.999
+  adam_epsilon: 1.0e-8
+  max_grad_norm: 1.0              # 梯度裁剪
+
+  # 精度与效率
+  bf16: true                      # A100/H100 推荐 bf16；V100 用 fp16
+  fp16: false
+  tf32: true                      # 在支持的 GPU 上加速矩阵运算
+
+  # Flash Attention（需安装 flash-attn，显存减半、速度提升）
+  use_flash_attention_2: false
+
+  # 评估与保存
+  evaluation_strategy: steps      # no | steps | epoch
+  eval_steps: 100
+  save_strategy: steps            # no | steps | epoch
+  save_steps: 100
+  save_total_limit: 3             # 最多保留 checkpoint 数量
+  load_best_model_at_end: true
+  metric_for_best_model: eval_loss
+  greater_is_better: false
+
+  # 日志
+  logging_strategy: steps
+  logging_steps: 10
+  report_to: none                 # none | tensorboard | wandb
+
+  # 其他
+  dataloader_num_workers: 4
+  remove_unused_columns: false
+  group_by_length: true           # 将相近长度的样本分为一组，减少 padding
+
+
+# ── DeepSpeed（多卡/大模型训练，可选）────────────────────────
+deepspeed:
+  enabled: false
+  config_file: ""                 # deepspeed config json 路径
+  # 推荐配置：ZeRO-2（显存均衡）或 ZeRO-3（超大模型）
+
+
+# ── 评估配置 ────────────────────────────────────────────────
+evaluation:
+  # 在哪些 benchmark 上评估（训练结束后）
+  benchmarks: []
+  # 示例：
+  #   - mmlu
+  #   - ceval
+  #   - hellaswag
+
+  # 生成参数（用于生成式评估）
+  generation:
+    max_new_tokens: 512
+    temperature: 0.1
+    top_p: 0.9
+    do_sample: false              # false = greedy decoding（评估时推荐）
+
+
+# ── 输出配置 ────────────────────────────────────────────────
+output:
+  # 最终 merge 后的模型保存路径（LoRA 时需要 merge）
+  merged_model_dir: ""            # 填写 workspace/experiments/{exp_name}/results/merged/
+  push_to_hub: false
+  hub_model_id: ""

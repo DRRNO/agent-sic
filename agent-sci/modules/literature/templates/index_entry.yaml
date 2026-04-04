@@ -1,0 +1,73 @@
+# 文献索引条目字段说明
+# 此文件为参考模板，实际索引写入 workspace/literature/index.yaml
+
+- id: ""
+  # 必填。格式：{第一作者姓氏小写}{年份}_{1-2关键词}
+  # 示例：he2016_resnet、vaswani2017_transformer
+  # 与笔记文件名保持一致（不含 .md）
+
+  title: ""
+  # 必填。论文完整标题，用引号包裹
+
+  first_author: ""
+  # 必填。第一作者姓氏（英文）
+
+  year: 0
+  # 必填。发表年份（整数）
+
+  venue: ""
+  # 必填。发表场所。示例：NeurIPS、ICML、CVPR、ICLR、ACL、TPAMI、arXiv
+
+  type: ""
+  # 必填。论文类型，四选一：
+  #   method   — 方法论文（会议/期刊）
+  #   survey   — 综述/调研论文
+  #   system   — 系统/框架论文
+  #   workshop — Workshop 短文
+
+  keywords: []
+  # 必填。关键词列表，3-6 个，用于跨论文检索。
+  # 示例：[residual learning, image classification, CNN]
+
+  status: ""
+  # 必填。阅读状态，三选一：
+  #   to_read — 待读（尚未开始）
+  #   reading — 阅读中（未完成笔记）
+  #   done    — 已完成（笔记已生成）
+
+  note_file: ""
+  # 笔记文件名（含 .md）。status=to_read 时填 ""
+  # 示例：he2016_resnet.md
+
+  relevance: 0
+  # 必填。与当前研究方向的相关度，1-5 整数
+  #   1 — 几乎无关，仅作背景了解
+  #   3 — 有一定参考价值
+  #   5 — 强相关，直接影响当前工作
+
+  summary: ""
+  # 必填（status=done 时）。一句话摘要，20 字以内
+  # 示例："残差连接解决深层网络退化，ImageNet SOTA"
+
+  added_date: ""
+  # 必填。首次加入索引的日期，格式 YYYY-MM-DD
+
+  related_experiments: []
+  # 选填。与此论文相关的实验名称列表（对应 workspace/experiments/ 下的实验目录名）
+  # 示例：[lora_finetune_v1, sft_baseline]
+  # 无关联实验时保留空列表 []
+
+  priority: medium
+  # 阅读队列优先级。仅 status=to_read 或 reading 时填写，done 时可省略。
+  # 三选一：high / medium / low
+  #   high   — 近期必读，直接影响当前工作
+  #   medium — 有价值，近期抽空读（默认）
+  #   low    — 存档备查，不紧急
+
+  source: ""
+  # 加入待读列表的来源说明。仅 status=to_read 或 reading 时填写。
+  # 示例：
+  #   "cited in vaswani2017_transformer 重要引用"
+  #   "关键词搜索：RAG retrieval"
+  #   "导师推荐"
+  #   "会议 oral paper"
